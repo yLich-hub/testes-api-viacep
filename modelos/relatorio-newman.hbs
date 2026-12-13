@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{browserTitle}}</title>
+<meta name="description" content="Relatório completo gerado pelo Newman: cada requisição feita à API ViaCEP, a resposta recebida e o resultado de cada verificação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --papel: #f2f4f7; --folha: #ffffff; --texto: #172033; --suave: #566176; --linha: #d5dbe4;
+  --tinta: #1d3c8f; --amarelo: #f5c518; --verde: #1b7a4b; --vermelho: #b3261e; --codigo: #f6f8fb;
+  --fonte: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --raio: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #0f1628; --folha: #161f35; --texto: #e6eaf2; --suave: #9aa5bb; --linha: #2a3552;
+    --tinta: #9db2ff; --verde: #4cc38a; --vermelho: #ff8a80; --codigo: #11192d;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papel); color: var(--texto); font-family: var(--fonte); font-size: 1.0625rem; line-height: 1.55; }
+a { color: var(--tinta); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; border-radius: 2px; }
+.largura { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+
+.topo { border-bottom: 1px solid var(--linha); }
+.topo__conteudo { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; justify-content: space-between; padding-block: 1rem; }
+.topo__marca { font-weight: 600; }
+.topo nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.95rem; }
+
+.abertura { padding-block: clamp(2rem, 6vw, 3.5rem) 1.5rem; }
+.abertura p { margin: 0; color: var(--suave); }
+.abertura__origem { font-size: 1rem; }
+h1 { margin: 0.25rem 0 0.75rem; font-size: clamp(2rem, 1.2rem + 3.5vw, 3.4rem); line-height: 1.05; font-weight: 800; font-variation-settings: "wdth" 112; color: var(--tinta); letter-spacing: -0.01em; }
+.abertura__texto { max-width: 62ch; }
+
+.suites { display: flex; gap: 0.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+.suites a { padding: 0.4rem 0.9rem; border: 1px solid var(--linha); border-radius: 999px; text-decoration: none; color: var(--texto); background: var(--folha); font-size: 0.95rem; }
+.suites a[aria-current="page"] { background: var(--tinta); border-color: var(--tinta); color: var(--folha); font-weight: 600; }
+
+.numeros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block: 1px solid var(--linha); margin: 1rem 0 0; padding: 0; }
+.numero { padding: 1rem 1rem 1rem 1.25rem; border-left: 1px solid var(--linha); }
+.numero:first-child { border-left: 0; padding-left: 0; }
+.numero dt { color: var(--suave); font-size: 0.92rem; }
+.numero dd { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.1rem); font-weight: 800; font-variation-settings: "wdth" 112; line-height: 1.15; order: -1; }
+.numero { display: flex; flex-direction: column; }
+.numero--ok dd { color: var(--verde); }
+.numero--falha dd { color: var(--vermelho); }
+
+.falhas { margin-top: 2rem; padding: 1rem 1.25rem; border: 1px solid var(--vermelho); border-left-width: 6px; border-radius: var(--raio); background: var(--folha); }
+.falhas h2 { margin: 0 0 0.5rem; font-size: 1.15rem; color: var(--vermelho); }
+.falhas ol { margin: 0; padding-left: 1.2rem; }
+.falhas li + li { margin-top: 0.5rem; }
+.falhas code { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--suave); white-space: pre-wrap; word-break: break-word; }
+
+.controles { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: space-between; margin: 2.5rem 0 1rem; }
+.controles h2 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.controles__acoes { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: 0.95rem; }
+.botao { font: inherit; font-size: 0.95rem; color: var(--tinta); background: none; border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.35rem 0.8rem; cursor: pointer; }
+.botao:hover { border-color: var(--tinta); }
+.opcao { display: inline-flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+.opcao input { accent-color: var(--tinta); width: 1rem; height: 1rem; }
+
+.pasta { margin-bottom: 1.75rem; }
+.pasta h3 { margin: 0 0 0.6rem; font-size: 1.05rem; font-weight: 700; display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+.pasta h3 small { font-weight: 400; color: var(--suave); font-size: 0.9rem; }
+.pasta > ul { list-style: none; margin: 0; padding: 0; background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); }
+.pasta > ul > li + li { border-top: 1px solid var(--linha); }
+/* Nos testes com dados cada linha do CSV vira um grupo sem nome: junta tudo numa lista só */
+.pasta:not(:has(> h3)) { margin: 0; }
+.pasta:not(:has(> h3)) > ul { border-radius: 0; }
+.pasta:not(:has(> h3)) + .pasta:not(:has(> h3)) > ul { border-top: 0; }
+
+.req > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1.5rem minmax(3.6rem, max-content) minmax(0, 1fr) auto auto 1rem; gap: 0.25rem 1rem; align-items: center; padding: 0.8rem 1.25rem; }
+.req > summary::-webkit-details-marker { display: none; }
+.req > summary:hover { background: color-mix(in srgb, var(--tinta) 5%, transparent); }
+.req[open] > summary { border-bottom: 1px dashed var(--linha); }
+.marca { width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.marca svg { width: 0.85rem; height: 0.85rem; }
+.marca--ok { background: var(--verde); }
+.marca--falha { background: var(--vermelho); }
+@media (prefers-color-scheme: dark) { .marca { color: #0f1628; } }
+.req__id { white-space: nowrap; font-weight: 700; color: var(--tinta); font-variation-settings: "wdth" 112; }
+.req__texto { min-width: 0; }
+.req__nome { display: block; font-weight: 500; }
+.req__url { display: block; font-family: var(--mono); font-size: 0.8rem; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.req__metodo { font-weight: 500; color: var(--texto); }
+.req__status { font-family: var(--mono); font-size: 0.85rem; padding: 0.1rem 0.45rem; border-radius: 4px; border: 1px solid var(--linha); white-space: nowrap; }
+.req__status--erro { color: var(--vermelho); border-color: color-mix(in srgb, var(--vermelho) 45%, transparent); }
+.req__info { font-size: 0.82rem; line-height: 1.35; color: var(--suave); white-space: nowrap; text-align: right; }
+.req__info > span { display: block; }
+.req--falhou .req__info { color: var(--vermelho); }
+.seta { width: 0.6rem; height: 0.6rem; border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave); transform: rotate(45deg) translateY(-2px); transition: transform 0.15s; }
+.req[open] .seta { transform: rotate(-135deg) translateY(-2px); }
+
+.req__corpo { padding: 1rem 1.25rem 1.5rem 4.25rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2.5rem; }
+.req__corpo > .inteiro { grid-column: 1 / -1; }
+.req__corpo h4 { margin: 0 0 0.4rem; font-size: 0.95rem; font-weight: 700; }
+.verificacoes { list-style: none; margin: 0; padding: 0; }
+.verificacoes li { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.15rem 0; }
+.verificacoes li::before { content: "✓"; color: var(--verde); font-weight: 700; }
+.verificacoes li.falhou::before { content: "✗"; color: var(--vermelho); }
+.verificacoes .erro { display: block; font-family: var(--mono); font-size: 0.8rem; color: var(--vermelho); }
+.dados { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 1rem; margin: 0; font-size: 0.92rem; }
+.dados dt { color: var(--suave); }
+.dados dd { margin: 0; word-break: break-all; }
+.dados code, .cabecalhos code { font-family: var(--mono); font-size: 0.85rem; }
+.cabecalhos { margin-top: 0.5rem; font-size: 0.9rem; }
+.cabecalhos summary { cursor: pointer; color: var(--tinta); }
+.cabecalhos table { border-collapse: collapse; width: 100%; margin-top: 0.4rem; }
+.cabecalhos th, .cabecalhos td { text-align: left; vertical-align: top; padding: 0.25rem 0.75rem 0.25rem 0; border-bottom: 1px solid var(--linha); font-weight: 400; }
+.cabecalhos th { color: var(--suave); white-space: nowrap; width: 1%; }
+.cabecalhos td { word-break: break-all; }
+.corpo { position: relative; }
+.corpo pre { margin: 0; max-height: 22rem; overflow: auto; padding: 0.85rem 1rem; background: var(--codigo); border: 1px solid var(--linha); border-radius: var(--raio); font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; }
+.corpo .copiar { position: absolute; top: 0.5rem; right: 0.75rem; font-size: 0.8rem; padding: 0.15rem 0.55rem; background: var(--folha); }
+.json-chave { color: var(--tinta); }
+.json-texto { color: var(--verde); }
+.json-numero, .json-literal { color: #a3570c; }
+@media (prefers-color-scheme: dark) { .json-numero, .json-literal { color: #f0b46a; } }
+.vazio { color: var(--suave); font-size: 0.92rem; margin: 0; }
+
+.so-falhas .req:not(.req--falhou), .so-falhas .pasta:not(:has(.req--falhou)) { display: none; }
+.sem-falhas { display: none; padding: 1rem 1.25rem; background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); color: var(--suave); }
+.so-falhas.nenhuma-falha .sem-falhas { display: block; }
+
+.rodape { margin-top: 3rem; border-top: 1px solid var(--linha); padding-block: 1.5rem 2.5rem; color: var(--suave); font-size: 0.92rem; }
+.rodape p { margin: 0.25rem 0; }
+
+@media (max-width: 760px) {
+  .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numero, .numero:first-child { padding: 0.85rem 0; border-left: 0; }
+  .numero:nth-child(even) { padding-left: 1rem; border-left: 1px solid var(--linha); }
+  .numero:nth-child(n+3) { border-top: 1px solid var(--linha); }
+  .req > summary { grid-template-columns: 1.5rem minmax(0, 1fr) auto 1rem; grid-template-areas: "marca id status seta" ". texto texto ." ". info info ."; padding: 0.8rem 1rem; }
+  .req > summary > .marca { grid-area: marca; }
+  .req__id { grid-area: id; }
+  .req__texto { grid-area: texto; }
+  .req__status { grid-area: status; justify-self: end; }
+  .req__info { grid-area: info; text-align: left; }
+  .req__info > span { display: inline; }
+  .req__info > span + span::before { content: ", "; }
+  .numero:last-child { grid-column: 1 / -1; }
+  .seta { grid-area: seta; }
+  .req__corpo { padding: 1rem; grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .seta { transition: none; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="largura topo__conteudo">
+    <span class="topo__marca">Lucas Maciel Vieira</span>
+    <nav aria-label="Links do projeto">
+      <a href="./">Resumo dos testes</a>
+      <a href="https://github.com/yLich-hub/testes-api-viacep">Código</a>
+      <a href="https://github.com/yLich-hub/testes-api-viacep/blob/main/docs/plano-de-teste.md">Plano de teste</a>
+    </nav>
+  </div>
+</header>
+
+<main class="largura" id="conteudo">
+  <section class="abertura">
+    <p class="abertura__origem">Relatório do Newman, API ViaCEP</p>
+    <h1>{{title}}</h1>
+    <p class="abertura__texto">
+      {{#isTheSame title "Testes com dados"}}A mesma consulta repetida para cada linha do arquivo <code>dados/ceps-capitais.csv</code>. Cada linha confere a rua, a cidade, o estado, o DDD e o código IBGE de um CEP.{{else}}Cada requisição feita à API, com a resposta completa que voltou e o resultado de cada verificação. Abra uma requisição para ver os detalhes.{{/isTheSame}}
+    </p>
+    <nav class="suites" aria-label="Suítes de teste">
+      <a href="funcional.html" {{#isTheSame title "Testes funcionais"}}aria-current="page"{{/isTheSame}}>Testes funcionais</a>
+      <a href="dados.html" {{#isTheSame title "Testes com dados"}}aria-current="page"{{/isTheSame}}>Testes com dados</a>
+    </nav>
+  </section>
+
+  {{#with summary}}
+  <dl class="numeros">
+    <div class="numero"><dt>requisições</dt><dd>{{stats.requests.total}}</dd></div>
+    <div class="numero"><dt>verificações</dt><dd>{{stats.assertions.total}}</dd></div>
+    <div class="numero {{#if stats.assertions.failed}}numero--falha{{else}}numero--ok{{/if}}"><dt>{{#isTheSame stats.assertions.failed 1}}falha{{else}}falhas{{/isTheSame}}</dt><dd>{{stats.assertions.failed}}</dd></div>
+    <div class="numero"><dt>tempo médio de resposta</dt><dd>{{responseAverage}}</dd></div>
+    <div class="numero"><dt>duração total</dt><dd>{{duration}}</dd></div>
+  </dl>
+
+  {{#if failures.length}}
+  <section class="falhas" aria-labelledby="titulo-falhas">
+    <h2 id="titulo-falhas">{{failures.length}} {{#isTheSame failures.length 1}}verificação falhou{{else}}verificações falharam{{/isTheSame}}</h2>
+    <ol>
+      {{#each failures}}
+      <li><strong>{{source.name}}</strong>: {{#if error.test}}{{error.test}}{{else}}{{error.name}}{{/if}}<code>{{error.message}}</code></li>
+      {{/each}}
+    </ol>
+  </section>
+  {{/if}}
+  {{/with}}
+
+  <div class="controles">
+    <h2>Requisições</h2>
+    <div class="controles__acoes">
+      <label class="opcao"><input type="checkbox" id="so-falhas"> Mostrar só as que falharam</label>
+      <button class="botao" type="button" id="abrir-todas">Abrir todas</button>
+    </div>
+  </div>
+
+  <div id="lista">
+    <p class="sem-falhas">Nenhuma requisição falhou nesta execução.</p>
+    {{#each aggregations}}
+    <section class="pasta">
+      {{#if parent.name}}
+      <h3>{{parent.name}} <small>{{executions.length}} {{#isTheSame executions.length 1}}requisição{{else}}requisições{{/isTheSame}}</small></h3>
+      {{/if}}
+      <ul>
+        {{#each executions}}
+        <li>
+          <details class="req {{#if cumulativeTests.failed}}req--falhou{{/if}}{{#if requestError}} req--falhou{{/if}}">
+            <summary>
+              {{#if cumulativeTests.failed}}<span class="marca marca--falha" aria-label="Falhou"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>{{else}}<span class="marca marca--ok" aria-label="Passou"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{{/if}}
+              <span class="req__id" data-nome="{{item.name}}" data-linha="{{inc cursor.iteration}}"></span>
+              <span class="req__texto">
+                <span class="req__nome">{{item.name}}</span>
+                <span class="req__url"><span class="req__metodo">{{request.method}}</span> <span data-url>{{request.url}}</span></span>
+              </span>
+              <span class="req__info">{{#if response}}<span>{{response.responseTime}} ms</span>{{/if}}<span>{{#if cumulativeTests.failed}}{{cumulativeTests.failed}} de {{add cumulativeTests.passed cumulativeTests.failed}} falharam{{else}}{{cumulativeTests.passed}} {{#isTheSame cumulativeTests.passed 1}}verificação{{else}}verificações{{/isTheSame}}{{/if}}</span></span>
+              {{#if response}}<span class="req__status {{#gte response.code 400}}req__status--erro{{/gte}}" title="{{response.status}}">{{response.code}}</span>{{else}}<span class="req__status req__status--erro">sem resposta</span>{{/if}}
+              <span class="seta" aria-hidden="true"></span>
+            </summary>
+            <div class="req__corpo">
+              <div class="inteiro">
+                <h4>Verificações</h4>
+                {{#if assertions.length}}
+                <ul class="verificacoes">
+                  {{#each assertions}}
+                  <li class="{{#if this.failed}}falhou{{/if}}"><span>{{this.name}}{{#if this.failed}}<span class="erro">{{testFailure.message}}</span>{{/if}}</span></li>
+                  {{/each}}
+                </ul>
+                {{else}}<p class="vazio">Esta requisição não tem verificações.</p>{{/if}}
+              </div>
+
+              <div>
+                <h4>Requisição</h4>
+                <dl class="dados">
+                  <dt>Método</dt><dd><code>{{request.method}}</code></dd>
+                  <dt>URL</dt><dd><code data-url>{{request.url}}</code></dd>
+                </dl>
+                {{#if request.headers.members.length}}
+                <details class="cabecalhos">
+                  <summary>Cabeçalhos enviados ({{request.headers.members.length}})</summary>
+                  <table>
+                    <tbody>
+                      {{#each request.headers.members}}<tr><th scope="row"><code>{{key}}</code></th><td><code>{{value}}</code></td></tr>{{/each}}
+                    </tbody>
+                  </table>
+                </details>
+                {{/if}}
+              </div>
+
+              {{#if response}}
+              <div>
+                <h4>Resposta</h4>
+                <dl class="dados">
+                  <dt>Status</dt><dd><code>{{response.code}} {{response.status}}</code></dd>
+                  <dt>Tempo</dt><dd>{{response.responseTime}} ms</dd>
+                  <dt>Tamanho</dt><dd>{{mean.size}}</dd>
+                </dl>
+                {{#if response.header.length}}
+                <details class="cabecalhos">
+                  <summary>Cabeçalhos recebidos ({{response.header.length}})</summary>
+                  <table>
+                    <tbody>
+                      {{#each response.header}}<tr><th scope="row"><code>{{key}}</code></th><td><code>{{value}}</code></td></tr>{{/each}}
+                    </tbody>
+                  </table>
+                </details>
+                {{/if}}
+              </div>
+              <div class="inteiro">
+                <h4>Corpo da resposta</h4>
+                {{#if response.body}}
+                <div class="corpo">
+                  <pre><code data-corpo>{{response.body}}</code></pre>
+                  <button class="botao copiar" type="button">Copiar</button>
+                </div>
+                {{else}}<p class="vazio">A resposta veio sem corpo.</p>{{/if}}
+              </div>
+              {{else}}
+              <div>
+                <h4>Resposta</h4>
+                <p class="vazio">A API não respondeu{{#if requestError}}: <code>{{requestError.message}}</code>{{/if}}</p>
+              </div>
+              {{/if}}
+            </div>
+          </details>
+        </li>
+        {{/each}}
+      </ul>
+    </section>
+    {{/each}}
+  </div>
+</main>
+
+<footer class="rodape">
+  <div class="largura">
+    <p>Gerado pelo Newman {{version}} com o reporter htmlextra e um modelo próprio, em <time id="data-execucao" data-original="{{timestamp}}">{{timestamp}}</time>.</p>
+    <p>Projeto de Lucas Maciel Vieira. <a href="https://github.com/yLich-hub">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // Separa o código do caso (CT01) do nome; nos testes com dados, usa a linha do CSV.
+  document.querySelectorAll(".req__id").forEach(function (el) {
+    var nome = el.dataset.nome || "";
+    var partes = nome.split(" - ");
+    var alvo = el.parentElement.querySelector(".req__nome");
+    if (partes.length > 1 && /^CT\d+/.test(partes[0])) {
+      el.textContent = partes[0];
+      alvo.textContent = partes.slice(1).join(" - ");
+    } else {
+      // Testes com dados: o nome é o CEP da linha do CSV.
+      el.textContent = "Linha " + el.dataset.linha;
+      var url = el.parentElement.querySelector("[data-url]").textContent;
+      var cep = /\/ws\/([^/]+)\//.exec(url);
+      if (cep) alvo.textContent = "CEP " + cep[1];
+    }
+  });
+
+  // URLs com acentos e espaços ficam legíveis.
+  document.querySelectorAll("[data-url]").forEach(function (el) {
+    try { el.textContent = decodeURI(el.textContent); } catch (e) {}
+  });
+
+  // JSON formatado e colorido; XML, HTML e JSONP ficam como vieram.
+  function colorir(json) {
+    var seguro = json.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return seguro.replace(/("(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (m) {
+      var classe = "json-numero";
+      if (/^"/.test(m)) classe = /:$/.test(m) ? "json-chave" : "json-texto";
+      else if (/true|false|null/.test(m)) classe = "json-literal";
+      return '<span class="' + classe + '">' + m + "</span>";
+    });
+  }
+  document.querySelectorAll("[data-corpo]").forEach(function (el) {
+    var texto = el.textContent.trim();
+    if (!/^[\[{]/.test(texto)) return;
+    try { el.innerHTML = colorir(JSON.stringify(JSON.parse(texto), null, 2)); } catch (e) {}
+  });
+
+  document.querySelectorAll(".copiar").forEach(function (botao) {
+    botao.addEventListener("click", function () {
+      var texto = botao.parentElement.querySelector("code").textContent;
+      navigator.clipboard.writeText(texto).then(function () {
+        botao.textContent = "Copiado";
+        setTimeout(function () { botao.textContent = "Copiar"; }, 1500);
+      });
+    });
+  });
+
+  var lista = document.getElementById("lista");
+  var falhas = document.querySelectorAll(".req--falhou").length;
+  if (!falhas) lista.classList.add("nenhuma-falha");
+  document.getElementById("so-falhas").addEventListener("change", function (e) {
+    lista.classList.toggle("so-falhas", e.target.checked);
+  });
+
+  var abrir = document.getElementById("abrir-todas");
+  abrir.addEventListener("click", function () {
+    var todas = document.querySelectorAll(".req");
+    var fechar = abrir.dataset.estado === "aberto";
+    todas.forEach(function (d) { d.open = !fechar; });
+    abrir.dataset.estado = fechar ? "" : "aberto";
+    abrir.textContent = fechar ? "Abrir todas" : "Fechar todas";
+  });
+
+  // Data em português (o htmlextra gera em inglês).
+  var meses = { January: "janeiro", February: "fevereiro", March: "março", April: "abril", May: "maio", June: "junho", July: "julho", August: "agosto", September: "setembro", October: "outubro", November: "novembro", December: "dezembro" };
+  var data = document.getElementById("data-execucao");
+  var m = /(\d{1,2}) (\w+) (\d{4}) (\d{2}):(\d{2})/.exec(data.dataset.original);
+  if (m && meses[m[2]]) data.textContent = Number(m[1]) + " de " + meses[m[2]] + " de " + m[3] + " às " + m[4] + ":" + m[5] + " (horário de Brasília)";
+})();
+</script>
+</body>
+</html>

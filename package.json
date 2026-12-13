@@ -7,8 +7,8 @@
   "license": "MIT",
   "scripts": {
     "test": "npm run test:funcional && npm run test:dados && npm run resumo",
-    "test:funcional": "newman run postman/viacep.postman_collection.json --reporters cli,htmlextra,json,junit --reporter-htmlextra-export resultados/funcional.html --reporter-htmlextra-title \"ViaCEP: testes funcionais\" --reporter-htmlextra-browserTitle \"Testes funcionais\" --reporter-json-export resultados/funcional.json --reporter-junit-export resultados/funcional.xml",
-    "test:dados": "newman run postman/viacep-dados.postman_collection.json --iteration-data dados/ceps-capitais.csv --reporters cli,htmlextra,json,junit --reporter-htmlextra-export resultados/dados.html --reporter-htmlextra-title \"ViaCEP: testes com dados\" --reporter-htmlextra-browserTitle \"Testes orientados a dados\" --reporter-json-export resultados/dados.json --reporter-junit-export resultados/dados.xml",
+    "test:funcional": "newman run postman/viacep.postman_collection.json --reporters cli,htmlextra,json,junit --reporter-htmlextra-export resultados/funcional.html --reporter-htmlextra-title \"Testes funcionais\" --reporter-htmlextra-browserTitle \"Relatório do Newman: testes funcionais\" --reporter-htmlextra-template modelos/relatorio-newman.hbs --reporter-htmlextra-timezone America/Sao_Paulo --reporter-json-export resultados/funcional.json --reporter-junit-export resultados/funcional.xml",
+    "test:dados": "newman run postman/viacep-dados.postman_collection.json --iteration-data dados/ceps-capitais.csv --reporters cli,htmlextra,json,junit --reporter-htmlextra-export resultados/dados.html --reporter-htmlextra-title \"Testes com dados\" --reporter-htmlextra-browserTitle \"Relatório do Newman: testes com dados\" --reporter-htmlextra-template modelos/relatorio-newman.hbs --reporter-htmlextra-timezone America/Sao_Paulo --reporter-json-export resultados/dados.json --reporter-junit-export resultados/dados.xml",
     "resumo": "node scripts/resumo.js"
   },
   "devDependencies": {

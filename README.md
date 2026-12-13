@@ -71,6 +71,7 @@ Cinco comportamentos que quem consome a API precisa conhecer, registrados como r
 │   ├── plano-de-teste.md                       # estratégia, critérios de aceite e casos
 │   └── observacoes.md                          # comportamentos encontrados
 ├── site/                                       # página do relatório (HTML, CSS e JavaScript)
+├── modelos/relatorio-newman.hbs                # modelo próprio do relatório do Newman (htmlextra)
 ├── scripts/resumo.js                           # gera o resumo.json que a página carrega
 └── .github/
     ├── workflows/testes-api.yml                # execução contínua e publicação
@@ -90,11 +91,11 @@ npm run test:funcional
 npm run test:dados
 ```
 
-Os relatórios ficam na pasta `resultados/`. A página carrega o `resumo.json`, então abra com um servidor local, por exemplo `npx serve resultados`.
+Os relatórios ficam na pasta `resultados/`: o `funcional.html` e o `dados.html` mostram cada requisição com a resposta completa, em um modelo que escrevi para o htmlextra. A página principal carrega o `resumo.json`, então abra com um servidor local, por exemplo `npx serve resultados`.
 
 ## Ferramentas
 
-Postman · Newman · JavaScript (Chai) · JSON Schema · newman-reporter-htmlextra · GitHub Actions · GitHub Pages
+Postman, Newman, JavaScript (Chai), JSON Schema, newman-reporter-htmlextra com modelo Handlebars próprio, GitHub Actions e GitHub Pages.
 
 ## English summary
 
