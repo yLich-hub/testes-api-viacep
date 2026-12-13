@@ -6,11 +6,11 @@
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
-Testes automatizados da API pública [ViaCEP](https://viacep.com.br), que devolve o endereço de um CEP brasileiro.
+Testes automatizados que escrevi para a API pública [ViaCEP](https://viacep.com.br), que devolve o endereço de um CEP. Comecei pelo plano de teste e pelos critérios de aceite, depois automatizei os casos no Postman e coloquei tudo para rodar no GitHub Actions.
 
-O projeto segue o caminho de um trabalho de QA de verdade: **plano de teste → critérios de aceite → casos de teste → automação → execução contínua → relatório → registro dos problemas encontrados**.
+O resultado da última execução fica numa página própria: **[ylich-hub.github.io/testes-api-viacep](https://ylich-hub.github.io/testes-api-viacep/)**
 
-**📊 [Ver o relatório da última execução](https://ylich-hub.github.io/testes-api-viacep/)**
+[![Página do relatório: o CEP 01001-000, o carimbo com o resultado e os números da última execução](docs/pagina-do-relatorio.jpg)](https://ylich-hub.github.io/testes-api-viacep/)
 
 ## Resultado
 
@@ -33,7 +33,7 @@ flowchart LR
     D --> F[Relatórios HTML,<br>JSON e JUnit]
     E --> F
     F --> G[Resumo na página<br>da execução]
-    F --> H[GitHub Pages]
+    F --> H[Página do relatório<br>no GitHub Pages]
 ```
 
 ## O que é testado
@@ -70,7 +70,8 @@ Cinco comportamentos que quem consome a API precisa conhecer, registrados como r
 ├── docs/
 │   ├── plano-de-teste.md                       # estratégia, critérios de aceite e casos
 │   └── observacoes.md                          # comportamentos encontrados
-├── scripts/resumo.js                           # gera o resumo e a página do relatório
+├── site/                                       # página do relatório (HTML, CSS e JavaScript)
+├── scripts/resumo.js                           # gera o resumo.json que a página carrega
 └── .github/
     ├── workflows/testes-api.yml                # execução contínua e publicação
     └── ISSUE_TEMPLATE/relatorio-de-defeito.md  # modelo para registrar defeitos
@@ -89,7 +90,7 @@ npm run test:funcional
 npm run test:dados
 ```
 
-Os relatórios ficam na pasta `resultados/`. Abra o `resultados/index.html` no navegador.
+Os relatórios ficam na pasta `resultados/`. A página carrega o `resumo.json`, então abra com um servidor local, por exemplo `npx serve resultados`.
 
 ## Ferramentas
 

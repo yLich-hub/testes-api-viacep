@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testes da API ViaCEP, por Lucas Maciel Vieira</title>
+<meta name="description" content="Testes automatizados da API pública ViaCEP: 19 casos de teste, 14 CEPs conferidos e o resultado da última execução no GitHub Actions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%231d3c8f' stroke-width='3'/%3E%3Cpath d='M10 16.5l4 4 8-9' fill='none' stroke='%231d3c8f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#casos">Pular para os casos de teste</a>
+
+<header class="topo">
+  <div class="largura topo__conteudo">
+    <span class="topo__marca">Lucas Maciel Vieira</span>
+    <nav aria-label="Links do projeto">
+      <a href="https://github.com/yLich-hub/testes-api-viacep">Código</a>
+      <a href="https://github.com/yLich-hub/testes-api-viacep/blob/main/docs/plano-de-teste.md">Plano de teste</a>
+      <a href="funcional.html">Relatório do Newman</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo" aria-busy="true">
+  <section class="abertura largura">
+    <div class="abertura__texto">
+      <h1>Testes da API ViaCEP</h1>
+      <div class="cep" aria-label="CEP 01001-000">
+        <span class="cep__caixa">0</span><span class="cep__caixa">1</span><span class="cep__caixa">0</span><span class="cep__caixa">0</span><span class="cep__caixa">1</span><span class="cep__traco">-</span><span class="cep__caixa">0</span><span class="cep__caixa">0</span><span class="cep__caixa">0</span>
+      </div>
+      <p class="abertura__endereco">Praça da Sé, Sé, São Paulo (SP)</p>
+      <p class="abertura__intro">
+        Escrevi 19 casos de teste e conferi 14 CEPs contra a API pública
+        <a href="https://viacep.com.br">ViaCEP</a>, que devolve o endereço de um CEP.
+        Os testes rodam no GitHub Actions a cada mudança no código e toda segunda-feira.
+        Esta página mostra o resultado da última execução.
+      </p>
+    </div>
+
+    <div class="carimbo-area" id="carimbo-area">
+      <div class="esqueleto esqueleto--circulo" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="numeros largura" aria-label="Números da última execução" id="numeros">
+    <div class="numero"><span class="esqueleto esqueleto--numero"></span><span class="esqueleto esqueleto--rotulo"></span></div>
+    <div class="numero"><span class="esqueleto esqueleto--numero"></span><span class="esqueleto esqueleto--rotulo"></span></div>
+    <div class="numero"><span class="esqueleto esqueleto--numero"></span><span class="esqueleto esqueleto--rotulo"></span></div>
+    <div class="numero"><span class="esqueleto esqueleto--numero"></span><span class="esqueleto esqueleto--rotulo"></span></div>
+  </section>
+
+  <section class="secao largura" id="casos" aria-labelledby="casos-titulo">
+    <div class="secao__cabeca">
+      <h2 id="casos-titulo">Casos de teste</h2>
+      <p>Cada linha é uma requisição à API. Abra uma linha para ver o que foi verificado.</p>
+    </div>
+    <div id="lista-casos" class="casos">
+      <div class="linha-esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+      <div class="linha-esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+      <div class="linha-esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+      <div class="linha-esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+      <div class="linha-esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+      <div class="linha-esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    </div>
+  </section>
+
+  <section class="secao largura" aria-labelledby="ceps-titulo">
+    <div class="secao__cabeca">
+      <h2 id="ceps-titulo">CEPs conferidos</h2>
+      <p>A mesma consulta, repetida para cada linha do arquivo <code>dados/ceps-capitais.csv</code>: 13 capitais, das cinco regiões, e Cascavel (PR).</p>
+    </div>
+    <ul id="lista-ceps" class="etiquetas">
+      <li class="etiqueta etiqueta--esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span></li>
+      <li class="etiqueta etiqueta--esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span></li>
+      <li class="etiqueta etiqueta--esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span></li>
+      <li class="etiqueta etiqueta--esqueleto" aria-hidden="true"><span class="esqueleto"></span><span class="esqueleto"></span></li>
+    </ul>
+  </section>
+
+  <section class="secao largura" aria-labelledby="achados-titulo">
+    <div class="secao__cabeca">
+      <h2 id="achados-titulo">O que os testes encontraram</h2>
+      <p>Comportamentos da API que quem a usa precisa conhecer. Não são necessariamente defeitos: alguns são escolhas de projeto. Registrei cada um como um relatório de defeito.</p>
+    </div>
+    <ol id="lista-achados" class="achados"></ol>
+    <p class="secao__mais"><a href="https://github.com/yLich-hub/testes-api-viacep/blob/main/docs/observacoes.md">Ler os relatórios completos, com passos e evidências</a></p>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="largura rodape__conteudo">
+    <p>Projeto de <strong>Lucas Maciel Vieira</strong>, estudante de Engenharia de Software na FAG, em Cascavel (PR).</p>
+    <p class="rodape__links">
+      <a href="https://www.linkedin.com/in/lucasmacielvieira/">LinkedIn</a>
+      <a href="https://github.com/yLich-hub">GitHub</a>
+    </p>
+    <p class="rodape__nota" id="rodape-nota"></p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
