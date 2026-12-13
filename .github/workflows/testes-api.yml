@@ -1,0 +1,71 @@
+name: Testes da API
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Toda segunda-feira às 9h (horário de Brasília): avisa se a API mudar de comportamento
+    - cron: "0 12 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+
+      - name: Testes funcionais
+        id: funcional
+        run: npm run test:funcional
+
+      - name: Testes orientados a dados
+        id: dados
+        if: ${{ !cancelled() }}
+        run: npm run test:dados
+
+      - name: Resumo da execução
+        if: ${{ !cancelled() }}
+        run: npm run resumo
+
+      - name: Guardar os relatórios
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios
+          path: resultados/
+
+      - name: Preparar o GitHub Pages
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: resultados/
+
+  publicar:
+    needs: testes
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publicar os relatórios
+        id: deploy
+        uses: actions/deploy-pages@v4

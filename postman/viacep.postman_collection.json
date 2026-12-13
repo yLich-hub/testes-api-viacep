@@ -1,0 +1,502 @@
+{
+  "info": {
+    "_postman_id": "0ac3f849-3097-57d4-bcb8-cf17131ace7d",
+    "name": "Testes da API ViaCEP",
+    "description": "Testes funcionais da API pública ViaCEP. Veja docs/plano-de-teste.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Tempo de resposta abaixo de 3 segundos\", () => {",
+          "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://viacep.com.br/ws"
+    },
+    {
+      "key": "cepsBuscaPR",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Consulta por CEP",
+      "item": [
+        {
+          "name": "CT01 - CEP válido sem hífen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Resposta em JSON\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Endereço da Praça da Sé\", () => {",
+                  "    pm.expect(e.cep).to.eql(\"01001-000\");",
+                  "    pm.expect(e.logradouro).to.eql(\"Praça da Sé\");",
+                  "    pm.expect(e.bairro).to.eql(\"Sé\");",
+                  "    pm.expect(e.localidade).to.eql(\"São Paulo\");",
+                  "    pm.expect(e.uf).to.eql(\"SP\");",
+                  "    pm.expect(e.ddd).to.eql(\"11\");",
+                  "    pm.expect(e.ibge).to.eql(\"3550308\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/01001000/json/"
+          }
+        },
+        {
+          "name": "CT02 - Contrato da resposta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const campos = [\"cep\", \"logradouro\", \"complemento\", \"unidade\", \"bairro\", \"localidade\", \"uf\", \"estado\", \"regiao\", \"ibge\", \"gia\", \"ddd\", \"siafi\"];",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: campos,",
+                  "    properties: Object.fromEntries(campos.map(c => [c, { type: \"string\" }]))",
+                  "};",
+                  "pm.test(\"Contrato: os 13 campos existem e são texto\", () => {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "pm.test(\"CEP no formato 00000-000\", () => {",
+                  "    pm.expect(pm.response.json().cep).to.match(/^\\d{5}-\\d{3}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/01001000/json/"
+          }
+        },
+        {
+          "name": "CT03 - CEP válido com hífen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Mesmo endereço do CEP sem hífen\", () => {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.cep).to.eql(\"01001-000\");",
+                  "    pm.expect(e.logradouro).to.eql(\"Praça da Sé\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/01001-000/json/"
+          }
+        },
+        {
+          "name": "CT04 - CEP de Cascavel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Endereço da FAG, em Cascavel\", () => {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.cep).to.eql(\"85806-095\");",
+                  "    pm.expect(e.logradouro).to.eql(\"Avenida das Torres\");",
+                  "    pm.expect(e.localidade).to.eql(\"Cascavel\");",
+                  "    pm.expect(e.uf).to.eql(\"PR\");",
+                  "    pm.expect(e.ddd).to.eql(\"45\");",
+                  "    pm.expect(e.ibge).to.eql(\"4104808\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/85806095/json/"
+          }
+        },
+        {
+          "name": "CT05 - CEP inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"Resposta indica erro\", () => {",
+                  "    pm.expect(e).to.have.property(\"erro\");",
+                  "    // A API devolve \"true\" como texto. O teste aceita texto ou booleano (veja a OBS02).",
+                  "    pm.expect(String(e.erro)).to.eql(\"true\");",
+                  "});",
+                  "pm.test(\"Não devolve endereço\", () => {",
+                  "    pm.expect(e).to.not.have.property(\"logradouro\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/99999999/json/"
+          }
+        },
+        {
+          "name": "CT06 - CEP com 7 dígitos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/0100100/json/"
+          }
+        },
+        {
+          "name": "CT07 - CEP com 9 dígitos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/010010000/json/"
+          }
+        },
+        {
+          "name": "CT08 - CEP com letras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/abcdefgh/json/"
+          }
+        },
+        {
+          "name": "CT09 - CEP com espaço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/01001 000/json/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Formatos e métodos",
+      "item": [
+        {
+          "name": "CT10 - Formato XML",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Corpo em XML com o CEP\", () => {",
+                  "    const corpo = pm.response.text();",
+                  "    pm.expect(corpo).to.include(\"<xmlcep>\");",
+                  "    pm.expect(corpo).to.include(\"<cep>01001-000</cep>\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/01001000/xml/"
+          }
+        },
+        {
+          "name": "CT11 - Formato JSONP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Resposta embrulhada na função de callback\", () => {",
+                  "    pm.expect(pm.response.text().trim().startsWith(\"meuCallback(\")).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/01001000/json/?callback=meuCallback"
+          }
+        },
+        {
+          "name": "CT12 - Método POST não permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 405\", () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/01001000/json/"
+          }
+        },
+        {
+          "name": "CT19 - Cabeçalhos de CORS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Permite chamadas de qualquer site (CORS)\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"*\");",
+                  "});",
+                  "pm.test(\"Libera só o método GET\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Access-Control-Allow-Methods\")).to.eql(\"GET\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/01001000/json/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Busca por endereço",
+      "item": [
+        {
+          "name": "CT13 - Busca por endereço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const semAcento = s => s.normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").toLowerCase();",
+                  "const lista = pm.response.json();",
+                  "pm.test(\"Devolve uma lista com resultados\", () => {",
+                  "    pm.expect(lista).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "pm.test(\"Todos os resultados são de Cascavel, PR\", () => {",
+                  "    lista.forEach(e => {",
+                  "        pm.expect(e.localidade).to.eql(\"Cascavel\");",
+                  "        pm.expect(e.uf).to.eql(\"PR\");",
+                  "    });",
+                  "});",
+                  "pm.test(\"Todos os logradouros contêm o termo buscado, ignorando acentos\", () => {",
+                  "    lista.forEach(e => pm.expect(semAcento(e.logradouro)).to.include(\"brasil\"));",
+                  "});",
+                  "// Guarda os CEPs para comparar com a busca em minúsculas (CT17)",
+                  "pm.collectionVariables.set(\"cepsBuscaPR\", JSON.stringify(lista.map(e => e.cep).sort()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/PR/Cascavel/Brasil/json/"
+          }
+        },
+        {
+          "name": "CT14 - Limite de 50 resultados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const lista = pm.response.json();",
+                  "pm.test(\"Devolve no máximo 50 resultados\", () => {",
+                  "    pm.expect(lista).to.be.an(\"array\").that.is.not.empty;",
+                  "    pm.expect(lista.length).to.be.at.most(50);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/SP/São Paulo/Avenida/json/"
+          }
+        },
+        {
+          "name": "CT15 - Cidade com 2 caracteres",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/PR/Ca/Brasil/json/"
+          }
+        },
+        {
+          "name": "CT16 - Logradouro inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devolve lista vazia\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/PR/Cascavel/Rua Inexistente Xyzw/json/"
+          }
+        },
+        {
+          "name": "CT17 - UF em minúsculas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Mesmos resultados da busca com PR maiúsculo\", () => {",
+                  "    const ceps = pm.response.json().map(e => e.cep).sort();",
+                  "    pm.expect(ceps).to.eql(JSON.parse(pm.collectionVariables.get(\"cepsBuscaPR\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pr/Cascavel/Brasil/json/"
+          }
+        },
+        {
+          "name": "CT18 - UF inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devolve lista vazia em vez de erro (veja a OBS03)\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/XX/Cascavel/Brasil/json/"
+          }
+        }
+      ]
+    }
+  ]
+}

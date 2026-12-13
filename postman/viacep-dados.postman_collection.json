@@ -1,0 +1,60 @@
+{
+  "info": {
+    "_postman_id": "c6ae0466-32ec-5e6b-a2de-c9a9239c7700",
+    "name": "Testes da API ViaCEP - orientados a dados",
+    "description": "Uma requisição repetida para cada linha de dados/ceps-capitais.csv.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Tempo de resposta abaixo de 3 segundos\", () => {",
+          "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://viacep.com.br/ws"
+    }
+  ],
+  "item": [
+    {
+      "name": "CEP do arquivo de dados",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "const cidade = pm.iterationData.get(\"localidade\");",
+              "pm.test(`${pm.iterationData.get(\"cep\")}: endereço de ${cidade}`, () => {",
+              "    pm.expect(e.cep).to.eql(pm.iterationData.get(\"cep\"));",
+              "    pm.expect(e.logradouro).to.eql(pm.iterationData.get(\"logradouro\"));",
+              "    pm.expect(e.localidade).to.eql(cidade);",
+              "    pm.expect(e.uf).to.eql(pm.iterationData.get(\"uf\"));",
+              "});",
+              "pm.test(`${cidade}: DDD e código IBGE`, () => {",
+              "    pm.expect(e.ddd).to.eql(String(pm.iterationData.get(\"ddd\")));",
+              "    pm.expect(e.ibge).to.eql(String(pm.iterationData.get(\"ibge\")));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/{{cep}}/json/"
+      }
+    }
+  ]
+}
