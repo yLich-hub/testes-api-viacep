@@ -94,7 +94,7 @@ h1 {
   gap: clamp(4px, 0.8vw, 8px);
   font-variation-settings: "wdth" 125;
   font-weight: 800;
-  font-size: clamp(1.9rem, (100vw - 4.75rem) / 8.6, 6.5rem);
+  font-size: clamp(1.6rem, (100cqi - 3.5rem) / 8.1, 6.5rem);
   line-height: 1;
   color: var(--tinta);
   font-variant-numeric: tabular-nums;
@@ -108,6 +108,8 @@ h1 {
   padding-top: 0.06em;
 }
 .cep__traco { align-self: center; padding-inline: 0.05em; }
+
+.abertura__texto { container-type: inline-size; min-width: 0; }
 
 .abertura__endereco {
   margin: 1rem 0 0;
